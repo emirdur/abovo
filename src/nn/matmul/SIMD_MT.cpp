@@ -204,7 +204,7 @@ Matrix multiply_blocked_simd_mt(const Matrix &A, const Matrix &B,
           }
 
           for (int i = simd_rows; i < block_rows; ++i) {
-            for (int j = 0; j < block_cols; ++j) {
+            for (int j = 0; j < simd_cols; ++j) {
               for (int k = 0; k < block_inner; ++k) {
                 C_block[j * BLOCK_SIZE + i] +=
                     A_block[k * BLOCK_SIZE + i] * B_block[j * BLOCK_SIZE + k];
