@@ -122,6 +122,8 @@ int main() {
 
   printAverage(multiplyTimes, "Matrix Multiplication (SIMD Blocking)");
 
+  multiplyTimes.clear();
+
   std::cout << std::endl
             << "Matrix Multiplication (SIMD Blocking + Multi-Threading)"
             << std::endl;

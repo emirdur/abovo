@@ -114,3 +114,34 @@ A \* B, where A and B are 256x256 dimension matrices.
 | Blocking                  | 2,697.3           | \~4.09×      |
 | SIMD                      | 1,094.1           | \~10.09×     |
 | **SIMD + Multi-threaded** | **745.0**         | **\~14.81×** |
+
+> **Correction (2026-12-22):** the 745.0 µs multi-threaded average above is too slow. The benchmark did not clear its timing list between the SIMD and multi-threaded sections, so it averaged 10 single-threaded runs into the result. This is fixed, and Experiment 4 uses the corrected benchmark.
+
+## Experiment 4: Native ARM Rerun with the Corrected Benchmark
+
+### Setup
+
+**Hardware**: Apple M2 Pro, 10 cores (native arm64, NEON)  
+**Compiler**: Apple clang 21.0.0 with Homebrew libomp  
+**Compiler Flags**: Makefile defaults (-O3 -flto -march=native) with OpenMP enabled  
+**Timing**: std::chrono, 10 iterations per run after 3 warm-up iterations; median of 20 runs  
+**Command**: `make NN-ab-ovo-opt && ./NN-ab-ovo-opt`
+
+A \* B, where A and B are 256x256 dimension matrices.
+
+### Results
+
+| **Implementation**        | **Median Time (µs)** | **Speedup** | **Speedup range** |
+| ------------------------- | -------------------- | ----------- | ----------------- |
+| Naive                     | 14,908.1             | –           | –                 |
+| Blocking                  | 2,695.2              | ~5.6×       | 4.7–5.7×          |
+| SIMD                      | 1,073.3              | ~13.8×      | 13.6–14.6×        |
+| **SIMD + Multi-threaded** | **378.6**            | **~39×**    | 37.0–40.9×        |
+
+### Notes
+
+- Speedups are cumulative and relative to the naive kernel. They are not comparable with Experiments 1-3, which ran under x86_64 emulation.
+- The naive and blocked kernels use float64. The SIMD kernels use float32, so each NEON register holds 4 values instead of 2.
+- An earlier batch of 20 runs had the same median speedup (~39×) but a wider range (25-44×), so expect some variation from background load.
+- A 256x256 multiply has only 4 rows of 64x64 blocks to share out, so it cannot use more than 4 threads.
+- These are kernel timings. `Matrix::operator*`, and therefore training and inference, still uses the blocked kernel.
